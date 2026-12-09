@@ -1,0 +1,288 @@
+{
+  "versao": 1,
+  "tema": "Coleção de Jogos",
+  "descricao": "Usuários cadastram jogos. Qualquer pessoa vê os jogos; só quem cadastrou altera ou remove.",
+  "rotas": [
+    {
+      "metodo": "GET",
+      "caminho": "/jogos",
+      "acesso": "aberto",
+      "descricao": "Lista todos os jogos.",
+      "exemplos": [
+        {
+          "descricao": "Lista os jogos",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 1,
+              "titulo": "Hollow Knight",
+              "plataforma": "PC",
+              "nota": 9.5,
+              "zerado": true,
+              "usuarioId": 3
+            },
+            {
+              "id": 2,
+              "titulo": "Celeste",
+              "plataforma": "Nintendo Switch",
+              "nota": null,
+              "zerado": false,
+              "usuarioId": 5
+            }
+          ],
+          "status": 200
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/jogos/:id",
+      "acesso": "aberto",
+      "descricao": "Detalha um jogo.",
+      "exemplos": [
+        {
+          "descricao": "Jogo existe",
+          "requisicao": null,
+          "resposta": {
+            "id": 1,
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 9.5,
+            "zerado": true,
+            "usuarioId": 3
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Jogo não existe",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Jogo não encontrado"
+          },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/jogos",
+      "acesso": "logado",
+      "descricao": "Cadastra um jogo. O dono é quem está logado.",
+      "exemplos": [
+        {
+          "descricao": "Dados válidos com nota e zerado",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 9.5,
+            "zerado": true
+          },
+          "resposta": {
+            "id": 1,
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 9.5,
+            "zerado": true,
+            "usuarioId": 3
+          },
+          "status": 201
+        },
+        {
+          "descricao": "Dados mínimos válidos",
+          "requisicao": {
+            "titulo": "Celeste",
+            "plataforma": "Nintendo Switch"
+          },
+          "resposta": {
+            "id": 2,
+            "titulo": "Celeste",
+            "plataforma": "Nintendo Switch",
+            "nota": null,
+            "zerado": false,
+            "usuarioId": 3
+          },
+          "status": 201
+        },
+        {
+          "descricao": "Falta a plataforma",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "nota": 9.5,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Campo obrigatório ausente: plataforma"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Falta o título",
+          "requisicao": {
+            "plataforma": "PC",
+            "nota": 9.5,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Campo obrigatório ausente: titulo"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Nota acima do permitido",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 11,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Nota deve estar entre 0 e 10"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 9.5,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "PUT",
+      "caminho": "/jogos/:id",
+      "acesso": "dono",
+      "descricao": "Altera um jogo. Só o dono pode.",
+      "exemplos": [
+        {
+          "descricao": "Dono altera o jogo",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": true
+          },
+          "resposta": {
+            "id": 1,
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": true,
+            "usuarioId": 3
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Nota fora do intervalo",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": -1,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Nota deve estar entre 0 e 10"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Zerado com valor inválido",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": "sim"
+          },
+          "resposta": {
+            "erro": "Zerado deve ser verdadeiro ou falso"
+          },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        },
+        {
+          "descricao": "Logado, mas não é o dono",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Sem permissão para alterar este jogo"
+          },
+          "status": 403
+        },
+        {
+          "descricao": "Jogo não existe",
+          "requisicao": {
+            "titulo": "Hollow Knight",
+            "plataforma": "PC",
+            "nota": 10,
+            "zerado": true
+          },
+          "resposta": {
+            "erro": "Jogo não encontrado"
+          },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "DELETE",
+      "caminho": "/jogos/:id",
+      "acesso": "dono",
+      "descricao": "Remove um jogo. Só o dono pode.",
+      "exemplos": [
+        {
+          "descricao": "Dono remove o jogo",
+          "requisicao": null,
+          "resposta": null,
+          "status": 204
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Token ausente ou inválido"
+          },
+          "status": 401
+        },
+        {
+          "descricao": "Logado, mas não é o dono",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Sem permissão para remover este jogo"
+          },
+          "status": 403
+        },
+        {
+          "descricao": "Jogo não existe",
+          "requisicao": null,
+          "resposta": {
+            "erro": "Jogo não encontrado"
+          },
+          "status": 404
+        }
+      ]
+    }
+  ]
+}

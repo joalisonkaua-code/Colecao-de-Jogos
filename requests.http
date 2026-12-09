@@ -1,0 +1,173 @@
+@base = http://localhost:3000
+
+### ============ AUTENTICAÇÃO ============
+
+### Cadastrar usuário (esperado: 201, sem a senha)
+POST {{base}}/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "Ana", "email": "ana@escola.com", "senha": "segredo1" }
+
+### Cadastrar o segundo usuário, para testar o 403 (esperado: 201)
+POST {{base}}/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "Beto", "email": "beto@escola.com", "senha": "segredo2" }
+
+### E-mail repetido (esperado: 400 "Email já cadastrado")
+POST {{base}}/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "Ana", "email": "ana@escola.com", "senha": "segredo1" }
+
+### Senha curta (esperado: 400)
+POST {{base}}/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "Caio", "email": "caio@escola.com", "senha": "123" }
+
+### Login com senha errada (esperado: 401)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@escola.com", "senha": "errada" }
+
+### Login da Ana (esperado: 200 { token })
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@escola.com", "senha": "segredo1" }
+
+###
+@token = {{login.response.body.token}}
+
+### Login do Beto (esperado: 200 { token })
+# @name loginBeto
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "beto@escola.com", "senha": "segredo2" }
+
+###
+@tokenBeto = {{loginBeto.response.body.token}}
+
+### Perfil sem token (esperado: 401)
+GET {{base}}/auth/perfil
+
+### Perfil com token (esperado: 200)
+GET {{base}}/auth/perfil
+Authorization: Bearer {{token}}
+
+
+### ============ JOGOS ============
+
+### Listar jogos - aberto (esperado: 200)
+GET {{base}}/jogos
+
+### Cadastrar jogo completo (esperado: 201, usuarioId = id da Ana)
+# @name criar
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 9.5, "zerado": true }
+
+###
+@jogoId = {{criar.response.body.id}}
+
+### Cadastrar jogo só com o mínimo (esperado: 201, nota null, zerado false)
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Celeste", "plataforma": "Nintendo Switch" }
+
+### Cadastrar sem token (esperado: 401)
+POST {{base}}/jogos
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC" }
+
+### Falta a plataforma (esperado: 400 "Campo obrigatório ausente: plataforma")
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "nota": 9.5, "zerado": true }
+
+### Falta o título (esperado: 400 "Campo obrigatório ausente: titulo")
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "plataforma": "PC", "nota": 9.5, "zerado": true }
+
+### Nota acima do permitido (esperado: 400 "Nota deve estar entre 0 e 10")
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 11, "zerado": true }
+
+### JSON com erro de digitação (esperado: 400 "JSON inválido")
+POST {{base}}/jogos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma":
+
+### Detalhar jogo - aberto (esperado: 200)
+GET {{base}}/jogos/{{jogoId}}
+
+### Jogo que não existe (esperado: 404 "Jogo não encontrado")
+GET {{base}}/jogos/99999
+
+### Dono edita (esperado: 200)
+PUT {{base}}/jogos/{{jogoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 10, "zerado": true }
+
+### Zerado com valor inválido (esperado: 400 "Zerado deve ser verdadeiro ou falso")
+PUT {{base}}/jogos/{{jogoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 10, "zerado": "sim" }
+
+### Editar sem token (esperado: 401)
+PUT {{base}}/jogos/{{jogoId}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 10, "zerado": true }
+
+### Beto tenta editar jogo da Ana (esperado: 403 "Sem permissão para alterar este jogo")
+PUT {{base}}/jogos/{{jogoId}}
+Authorization: Bearer {{tokenBeto}}
+Content-Type: application/json
+
+{ "titulo": "HACKEADO", "plataforma": "PC", "nota": 0, "zerado": false }
+
+### Editar jogo que não existe (esperado: 404)
+PUT {{base}}/jogos/99999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Hollow Knight", "plataforma": "PC", "nota": 10, "zerado": true }
+
+### Remover sem token (esperado: 401)
+DELETE {{base}}/jogos/{{jogoId}}
+
+### Beto tenta remover jogo da Ana (esperado: 403 "Sem permissão para remover este jogo")
+DELETE {{base}}/jogos/{{jogoId}}
+Authorization: Bearer {{tokenBeto}}
+
+### Remover jogo que não existe (esperado: 404)
+DELETE {{base}}/jogos/99999
+Authorization: Bearer {{token}}
+
+### Dono remove (esperado: 204, sem corpo)
+DELETE {{base}}/jogos/{{jogoId}}
+Authorization: Bearer {{token}}
